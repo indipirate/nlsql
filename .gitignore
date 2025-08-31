@@ -2,3 +2,7 @@
 .vscode/
 ./venv
 ./openai_api_key.txt
+code/src/*.db
+code/src/*.txt
+code/src/__pycache__/
+code/src/.venv/
