@@ -1,0 +1,281 @@
+{
+  "branches": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "TEXT"
+      },
+      {
+        "name": "name",
+        "type": "TEXT"
+      },
+      {
+        "name": "address",
+        "type": "TEXT"
+      },
+      {
+        "name": "city",
+        "type": "TEXT"
+      },
+      {
+        "name": "state",
+        "type": "TEXT"
+      },
+      {
+        "name": "zip_code",
+        "type": "TEXT"
+      },
+      {
+        "name": "manager_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP"
+      }
+    ],
+    "foreign_keys": []
+  },
+  "customers": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "TEXT"
+      },
+      {
+        "name": "email",
+        "type": "TEXT"
+      },
+      {
+        "name": "phone",
+        "type": "TEXT"
+      },
+      {
+        "name": "address",
+        "type": "TEXT"
+      },
+      {
+        "name": "first_name",
+        "type": "TEXT"
+      },
+      {
+        "name": "last_name",
+        "type": "TEXT"
+      },
+      {
+        "name": "date_of_birth",
+        "type": "DATE"
+      },
+      {
+        "name": "gender",
+        "type": "TEXT"
+      },
+      {
+        "name": "national_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "branch_id",
+        "type": "TEXT"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "branch_id",
+        "ref_table": "branches",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    ]
+  },
+  "employees": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "TEXT"
+      },
+      {
+        "name": "branch_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "name",
+        "type": "TEXT"
+      },
+      {
+        "name": "email",
+        "type": "TEXT"
+      },
+      {
+        "name": "phone",
+        "type": "TEXT"
+      },
+      {
+        "name": "position",
+        "type": "TEXT"
+      },
+      {
+        "name": "hire_date",
+        "type": "DATE"
+      },
+      {
+        "name": "salary",
+        "type": "REAL"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "branch_id",
+        "ref_table": "branches",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    ]
+  },
+  "accounts": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "TEXT"
+      },
+      {
+        "name": "customer_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "account_number",
+        "type": "TEXT"
+      },
+      {
+        "name": "type",
+        "type": "TEXT"
+      },
+      {
+        "name": "balance",
+        "type": "REAL"
+      },
+      {
+        "name": "opened_at",
+        "type": "DATE"
+      },
+      {
+        "name": "interest_rate",
+        "type": "REAL"
+      },
+      {
+        "name": "status",
+        "type": "TEXT"
+      },
+      {
+        "name": "branch_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "branch_id",
+        "ref_table": "branches",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      },
+      {
+        "column": "customer_id",
+        "ref_table": "customers",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    ]
+  },
+  "transactions": {
+    "columns": [
+      {
+        "name": "id",
+        "type": "TEXT"
+      },
+      {
+        "name": "account_id",
+        "type": "TEXT"
+      },
+      {
+        "name": "transaction_date",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "amount",
+        "type": "REAL"
+      },
+      {
+        "name": "type",
+        "type": "TEXT"
+      },
+      {
+        "name": "description",
+        "type": "TEXT"
+      },
+      {
+        "name": "status",
+        "type": "TEXT"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP"
+      },
+      {
+        "name": "employee_id",
+        "type": "TEXT"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "employee_id",
+        "ref_table": "employees",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      },
+      {
+        "column": "account_id",
+        "ref_table": "accounts",
+        "ref_column": "id",
+        "on_update": "NO ACTION",
+        "on_delete": "NO ACTION"
+      }
+    ]
+  }
+}
