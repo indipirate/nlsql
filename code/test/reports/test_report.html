@@ -1,0 +1,294 @@
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Test Case ID</th>
+      <th>Natural Language Query</th>
+      <th>Generated SQL</th>
+      <th>Error</th>
+      <th>Duration (s)</th>
+      <th>Timestamp</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>List all branches and their managers' names. Include branches without a manager.</td>
+      <td>SELECT branches.name, employees.name AS manager_name \nFROM branches \nLEFT JOIN employees ON branches.manager_id = employees.id;</td>
+      <td>None</td>
+      <td>3.81</td>
+      <td>2025-09-01 23:45:20</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Find the names of customers who have both 'checking' and 'savings' accounts.</td>
+      <td>SELECT c.first_name, c.last_name \nFROM customers c \nJOIN accounts a1 ON c.id = a1.customer_id AND a1.type = 'checking' \nJOIN accounts a2 ON c.id = a2.customer_id AND a2.type = 'savings' \nGROUP BY c.id;</td>
+      <td>None</td>
+      <td>4.08</td>
+      <td>2025-09-01 23:45:29</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>List all employees who have handled a transaction for a customer born before 1960.</td>
+      <td>SELECT DISTINCT e.name \nFROM employees e \nJOIN transactions t ON e.id = t.employee_id \nJOIN accounts a ON t.account_id = a.id \nJOIN customers c ON a.customer_id = c.id \nWHERE c.date_of_birth < '1960-01-01';</td>
+      <td>None</td>
+      <td>4.36</td>
+      <td>2025-09-01 23:45:38</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Find the total number of accounts for each customer gender.</td>
+      <td>SELECT c.gender, COUNT(a.id) AS total_accounts \nFROM customers c \nLEFT JOIN accounts a ON c.id = a.customer_id \nGROUP BY c.gender;</td>
+      <td>None</td>
+      <td>3.76</td>
+      <td>2025-09-01 23:45:47</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>For each employee position, what is the average salary, but only for positions with an average salary above 80000?</td>
+      <td>SELECT e.position, AVG(e.salary) AS average_salary \nFROM employees e \nGROUP BY e.position \nHAVING AVG(e.salary) > 80000;</td>
+      <td>None</td>
+      <td>4.26</td>
+      <td>2025-09-01 23:45:56</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Show the average transaction amount for transactions completed in the first quarter of 2025.</td>
+      <td>SELECT AVG(t.amount) AS average_transaction_amount \nFROM transactions t \nWHERE t.transaction_date >= '2025-01-01' AND t.transaction_date < '2025-04-01';</td>
+      <td>None</td>
+      <td>3.67</td>
+      <td>2025-09-01 23:46:05</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>Which employees were hired in the same month as 'Raymond Jefferson'?</td>
+      <td>SELECT e.name \nFROM employees e \nJOIN employees e2 ON strftime('%Y-%m', e.hire_date) = strftime('%Y-%m', e2.hire_date) \nWHERE e2.name = 'Raymond Jefferson';</td>
+      <td>None</td>
+      <td>6.41</td>
+      <td>2025-09-01 23:46:16</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>For each customer, list their total deposit amount and total withdrawal amount.</td>
+      <td>SELECT c.id, \n       SUM(CASE WHEN t.type = 'deposit' THEN t.amount ELSE 0 END) AS total_deposit, \n       SUM(CASE WHEN t.type = 'withdrawal' THEN t.amount ELSE 0 END) AS total_withdrawal \nFROM customers c \nLEFT JOIN accounts a ON c.id = a.customer_id \nLEFT JOIN transactions t ON a.id = t.account_id \nGROUP BY c.id;</td>
+      <td>None</td>
+      <td>6.30</td>
+      <td>2025-09-01 23:46:28</td>
+    </tr>
+    <tr>
+      <td>9</td>
+      <td>Identify employees who have handled transactions for customers from a different branch than their own.</td>
+      <td>SELECT e.name \nFROM employees e \nJOIN transactions t ON e.id = t.employee_id \nJOIN accounts a ON t.account_id = a.id \nJOIN customers c ON a.customer_id = c.id \nWHERE c.branch_id <> e.branch_id;</td>
+      <td>None</td>
+      <td>6.70</td>
+      <td>2025-09-01 23:46:39</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>Find the names of branches where the average salary of employees is higher than the overall average employee salary.</td>
+      <td>SELECT b.name \nFROM branches b \nJOIN employees e ON b.id = e.branch_id \nGROUP BY b.id \nHAVING AVG(e.salary) > (SELECT AVG(salary) FROM employees);</td>
+      <td>None</td>
+      <td>3.96</td>
+      <td>2025-09-01 23:46:48</td>
+    </tr>
+    <tr>
+      <td>11</td>
+      <td>List customers who have a 'credit' account and have made at least one 'fee' transaction.</td>
+      <td>SELECT DISTINCT c.id \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nJOIN transactions t ON a.id = t.account_id \nWHERE a.type = 'credit' AND t.type = 'fee';</td>
+      <td>None</td>
+      <td>4.08</td>
+      <td>2025-09-01 23:46:57</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>Show customers who have the same first name but different last names.</td>
+      <td>SELECT c1.first_name, c1.last_name \nFROM customers c1 \nJOIN customers c2 ON c1.first_name = c2.first_name AND c1.last_name <> c2.last_name;</td>
+      <td>None</td>
+      <td>3.94</td>
+      <td>2025-09-01 23:47:06</td>
+    </tr>
+    <tr>
+      <td>13</td>
+      <td>List the branches where the total salary of employees is less than 500000.</td>
+      <td>SELECT b.id, b.name \nFROM branches b \nJOIN employees e ON b.id = e.branch_id \nGROUP BY b.id \nHAVING SUM(e.salary) < 500000;</td>
+      <td>None</td>
+      <td>4.03</td>
+      <td>2025-09-01 23:47:15</td>
+    </tr>
+    <tr>
+      <td>14</td>
+      <td>Show the email and phone number of customers who have a 'loan' account with a balance greater than 20000.</td>
+      <td>SELECT c.email, c.phone \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nWHERE a.type = 'loan' AND a.balance > 20000;</td>
+      <td>None</td>
+      <td>3.55</td>
+      <td>2025-09-01 23:47:24</td>
+    </tr>
+    <tr>
+      <td>15</td>
+      <td>For each employee position, list the number of employees and their average salary.</td>
+      <td>SELECT e.position, COUNT(e.id) AS employee_count, AVG(e.salary) AS average_salary \nFROM employees e \nGROUP BY e.position;</td>
+      <td>None</td>
+      <td>5.38</td>
+      <td>2025-09-01 23:47:34</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>List all transactions that occurred on a weekend (Saturday or Sunday).</td>
+      <td>SELECT t.id \nFROM transactions t \nWHERE strftime('%w', t.transaction_date) IN ('0', '6');</td>
+      <td>None</td>
+      <td>4.94</td>
+      <td>2025-09-01 23:47:44</td>
+    </tr>
+    <tr>
+      <td>17</td>
+      <td>Find the customers who have made transactions on consecutive days.</td>
+      <td>SELECT DISTINCT c.id, c.first_name, c.last_name \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nJOIN transactions t1 ON a.id = t1.account_id \nJOIN transactions t2 ON a.id = t2.account_id \nWHERE DATE(t1.transaction_date) = DATE(t2.transaction_date, '-1 day');</td>
+      <td>None</td>
+      <td>6.51</td>
+      <td>2025-09-01 23:47:56</td>
+    </tr>
+    <tr>
+      <td>18</td>
+      <td>List all accounts that have more deposits than withdrawals in terms of count.</td>
+      <td>SELECT a.id, a.account_number \nFROM accounts a \nJOIN transactions t ON a.id = t.account_id \nGROUP BY a.id \nHAVING COUNT(CASE WHEN t.type = 'deposit' THEN 1 END) > COUNT(CASE WHEN t.type = 'withdrawal' THEN 1 END);</td>
+      <td>None</td>
+      <td>4.31</td>
+      <td>2025-09-01 23:48:05</td>
+    </tr>
+    <tr>
+      <td>19</td>
+      <td>For each customer, list their first name, last name, and the total number of transactions they made in the year 2024.</td>
+      <td>SELECT c.first_name, c.last_name, COUNT(t.id) AS total_transactions \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nJOIN transactions t ON a.id = t.account_id \nWHERE strftime('%Y', t.transaction_date) = '2024' \nGROUP BY c.id;</td>
+      <td>None</td>
+      <td>4.26</td>
+      <td>2025-09-01 23:48:14</td>
+    </tr>
+    <tr>
+      <td>20</td>
+      <td>Find the average balance of accounts that have had at least one transaction.</td>
+      <td>SELECT AVG(a.balance) AS average_balance \nFROM accounts a \nJOIN transactions t ON a.id = t.account_id \nGROUP BY a.id;</td>
+      <td>None</td>
+      <td>4.28</td>
+      <td>2025-09-01 23:48:24</td>
+    </tr>
+    <tr>
+      <td>21</td>
+      <td>Get the names of customers who have the same last name as their branch manager.</td>
+      <td>SELECT c.first_name, c.last_name \nFROM customers c \nJOIN branches b ON c.branch_id = b.id \nWHERE b.manager_id = c.last_name;</td>
+      <td>None</td>
+      <td>4.09</td>
+      <td>2025-09-01 23:48:33</td>
+    </tr>
+    <tr>
+      <td>22</td>
+      <td>List all accounts that have never had a 'withdrawal' transaction.</td>
+      <td>SELECT a.id, a.account_number \nFROM accounts a \nLEFT JOIN transactions t ON a.id = t.account_id AND t.type = 'withdrawal' \nGROUP BY a.id \nHAVING COUNT(t.id) = 0;</td>
+      <td>None</td>
+      <td>4.75</td>
+      <td>2025-09-01 23:48:42</td>
+    </tr>
+    <tr>
+      <td>23</td>
+      <td>Show the average salary of employees for each branch, only considering employees hired after 2020.</td>
+      <td>SELECT e.branch_id, AVG(e.salary) AS average_salary \nFROM employees e \nWHERE e.hire_date > '2020-01-01' \nGROUP BY e.branch_id;</td>
+      <td>None</td>
+      <td>3.85</td>
+      <td>2025-09-01 23:48:51</td>
+    </tr>
+    <tr>
+      <td>24</td>
+      <td>List customers who have a total transaction amount (sum of all their transactions) greater than 50000.</td>
+      <td>SELECT c.first_name, c.last_name \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nJOIN transactions t ON a.id = t.account_id \nGROUP BY c.id \nHAVING SUM(t.amount) > 50000;</td>
+      <td>None</td>
+      <td>4.39</td>
+      <td>2025-09-01 23:49:01</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>Find the branch with the most diverse set of employee positions.</td>
+      <td>SELECT e.branch_id \nFROM employees e \nGROUP BY e.branch_id \nORDER BY COUNT(DISTINCT e.position) DESC \nLIMIT 1;</td>
+      <td>None</td>
+      <td>3.76</td>
+      <td>2025-09-01 23:49:09</td>
+    </tr>
+    <tr>
+      <td>26</td>
+      <td>Find the total number of customers for each gender, excluding 'prefer_not_to_say'.</td>
+      <td>SELECT c.gender, COUNT(c.id) AS total_customers \nFROM customers c \nWHERE c.gender <> 'prefer_not_to_say' \nGROUP BY c.gender;</td>
+      <td>None</td>
+      <td>3.58</td>
+      <td>2025-09-01 23:49:18</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>List all customers who have exactly two accounts.</td>
+      <td>SELECT c.first_name, c.last_name \nFROM customers c \nJOIN accounts a ON c.id = a.customer_id \nGROUP BY c.id \nHAVING COUNT(a.id) = 2;</td>
+      <td>None</td>
+      <td>3.84</td>
+      <td>2025-09-01 23:49:27</td>
+    </tr>
+    <tr>
+      <td>28</td>
+      <td>Get the names of branches that have no managers assigned yet.</td>
+      <td>SELECT b.name \nFROM branches b \nWHERE b.manager_id IS NULL;</td>
+      <td>None</td>
+      <td>3.25</td>
+      <td>2025-09-01 23:49:35</td>
+    </tr>
+    <tr>
+      <td>29</td>
+      <td>Show the names of branches that have an employee named 'Michael'.</td>
+      <td>SELECT b.name \nFROM branches b \nJOIN employees e ON b.id = e.branch_id \nWHERE e.name = 'Michael';</td>
+      <td>None</td>
+      <td>3.84</td>
+      <td>2025-09-01 23:49:44</td>
+    </tr>
+    <tr>
+      <td>30</td>
+      <td>List customers who share the same address with another customer.</td>
+      <td>SELECT c1.first_name, c1.last_name \nFROM customers c1 \nJOIN customers c2 ON c1.address = c2.address AND c1.id <> c2.id;</td>
+      <td>None</td>
+      <td>3.94</td>
+      <td>2025-09-01 23:49:53</td>
+    </tr>
+    <tr>
+      <td>31</td>
+      <td>Find the branch that has the highest number of 'completed' transactions.</td>
+      <td>SELECT b.name \nFROM branches b \nJOIN accounts a ON b.id = a.branch_id \nJOIN transactions t ON a.id = t.account_id \nWHERE t.status = 'completed' \nGROUP BY b.id \nORDER BY COUNT(t.id) DESC \nLIMIT 1;</td>
+      <td>None</td>
+      <td>4.02</td>
+      <td>2025-09-01 23:50:02</td>
+    </tr>
+    <tr>
+      <td>32</td>
+      <td>Show the names of employees who have never handled a 'failed' transaction.</td>
+      <td>SELECT e.name \nFROM employees e \nLEFT JOIN transactions t ON e.id = t.employee_id AND t.status = 'failed' \nGROUP BY e.id \nHAVING COUNT(t.id) = 0;</td>
+      <td>None</td>
+      <td>3.66</td>
+      <td>2025-09-01 23:50:11</td>
+    </tr>
+    <tr>
+      <td>33</td>
+      <td>List customers who have a credit account and a loan account, and their combined balance for these two types is greater than 30000.</td>
+      <td>SELECT c.first_name, c.last_name \nFROM customers c \nJOIN accounts a1 ON c.id = a1.customer_id \nJOIN accounts a2 ON c.id = a2.customer_id \nWHERE a1.type = 'credit' AND a2.type = 'loan' \nGROUP BY c.id \nHAVING SUM(a1.balance + a2.balance) > 30000;</td>
+      <td>None</td>
+      <td>5.17</td>
+      <td>2025-09-01 23:50:21</td>
+    </tr>
+    <tr>
+      <td>34</td>
+      <td>Find the average balance of accounts for customers whose age is between 30 and 40.</td>
+      <td>SELECT AVG(a.balance) \nFROM accounts a \nJOIN customers c ON a.customer_id = c.id \nWHERE strftime('%Y', 'now') - strftime('%Y', c.date_of_birth) BETWEEN 30 AND 40;</td>
+      <td>None</td>
+      <td>3.86</td>
+      <td>2025-09-01 23:50:30</td>
+    </tr>
+    <tr>
+      <td>35</td>
+      <td>Show the names of branches that have at least one employee from every position type present in the 'employees' table.</td>
+      <td>SELECT b.name \nFROM branches b \nJOIN employees e ON b.id = e.branch_id \nGROUP BY b.id \nHAVING COUNT(DISTINCT e.position) = (SELECT COUNT(DISTINCT position) FROM employees);</td>
+      <td>None</td>
+      <td>4.26</td>
+      <td>2025-09-01 23:50:39</td>
+    </tr>
+  </tbody>
+</table>
