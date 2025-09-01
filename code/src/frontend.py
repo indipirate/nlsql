@@ -5,7 +5,7 @@ from datetime import datetime
 
 # ----------------- Page Setup -----------------
 st.set_page_config(page_title="Banking Query AI", layout="wide")
-st.title("🏦 Banking Query AI - NL to SQL")
+st.title("🏦 Banking Query AI")
 
 # ----------------- Session State -----------------
 if "messages" not in st.session_state:
@@ -14,7 +14,7 @@ if "messages" not in st.session_state:
 if "is_typing" not in st.session_state:
     st.session_state.is_typing = False
 
-# ----------------- CSS for Chat -----------------
+# ----------------- CSS -----------------
 st.markdown("""
 <style>
 .chat-box {
@@ -23,7 +23,8 @@ st.markdown("""
     overflow-y: auto;
     padding: 10px;
     border-radius: 8px;
-    background-color: #121212; /* dark background */
+    background-color: #121212; 
+    position: relative;
 }
 .ai-msg, .user-msg {
     padding: 10px;
@@ -45,7 +46,6 @@ st.markdown("""
     text-align: right;
     float: right;
 }
-/* Timestamp aligned depending on role */
 .ai-msg + .timestamp {
     text-align: left;
     color: #b3b3b3;
@@ -63,68 +63,69 @@ st.markdown("""
     color: #b3b3b3;
     margin: 5px;
 }
+#scroll-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
 </style>
 """, unsafe_allow_html=True)
 
-# ----------------- Placeholder for chat -----------------
+# ----------------- Placeholder -----------------
 chat_placeholder = st.empty()
 
 def render_chat():
     with chat_placeholder.container():
-        if st.session_state.messages or st.session_state.is_typing:
-            st.markdown("<div class='chat-box' id='chat-box'>", unsafe_allow_html=True)
+        st.markdown("<div class='chat-box' id='chat-box'>", unsafe_allow_html=True)
 
-            for msg in st.session_state.messages:
-                timestamp = msg.get("timestamp", "")
-                if msg["role"] == "user":
-                    st.markdown(
-                        f"<div class='user-msg'>{msg['content']}</div>",
-                        # f"<div class='timestamp'>{timestamp}</div>",
-                        unsafe_allow_html=True
-                    )
-                else:
-                    st.markdown(
-                        f"<div class='ai-msg'>{msg.get('content', '')}</div>",
-                        # f"<div class='timestamp'>{timestamp}</div>",
-                        unsafe_allow_html=True
-                    )
-                    if "data" in msg:
-                        st.write("**Generated SQL:**")
-                        st.code(msg["data"]["sql"], language="sql")
-                        if msg["data"]["results"]:
-                            df = pd.DataFrame(msg["data"]["results"], columns=msg["data"]["columns"])
-                            st.write("**Results:**")
-                            st.dataframe(df, use_container_width=True)
-                        else:
-                            st.info("No results found.")
+        for msg in st.session_state.messages:
+            timestamp = msg.get("timestamp", "")
+            if msg["role"] == "user":
+                st.markdown(
+                    f"<div class='user-msg'>{msg['content']}</div>",
+                    unsafe_allow_html=True
+                )
+            else:
+                st.markdown(
+                    f"<div class='ai-msg'>{msg.get('content', '')}</div>",
+                    unsafe_allow_html=True
+                )
+                if "data" in msg:
+                    st.write("**Generated SQL:**")
+                    st.code(msg["data"]["sql"], language="sql")
+                    if msg["data"]["results"]:
+                        df = pd.DataFrame(msg["data"]["results"], columns=msg["data"]["columns"])
+                        st.write("**Results:**")
+                        st.dataframe(df, use_container_width=True)
+                    else:
+                        st.info("No results found.")
 
-            # Typing indicator
-            if st.session_state.is_typing:
-                st.markdown("""
-                <div class='typing' id='typing-indicator'>AI is typing</div>
-                <script>
-                var i = 0;
-                var elem = document.getElementById("typing-indicator");
-                setInterval(function() {
-                    var dots = ".".repeat((i % 3) + 1);
-                    elem.innerHTML = "AI is typing" + dots;
-                    i++;
-                }, 500);
-                </script>
-                """, unsafe_allow_html=True)
+        # Typing indicator
+        if st.session_state.is_typing:
+            st.markdown("<div class='typing'>AI is typing...</div>", unsafe_allow_html=True)
 
-            # Auto-scroll to bottom
-            st.markdown("""
-            <script>
-            var chatBox = document.getElementById('chat-box');
-            if (chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }
-            </script>
-            """, unsafe_allow_html=True)
+        st.markdown("</div>", unsafe_allow_html=True)
 
-            st.markdown("</div>", unsafe_allow_html=True)
+        # Auto-scroll for new messages
+        st.markdown("""
+        <script>
+        var chatBox = document.getElementById('chat-box');
+        if (chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }
+        </script>
+        """, unsafe_allow_html=True)
 
 # ----------------- Initial Render -----------------
-# render_chat()
+render_chat()
+
+# ----------------- Scroll to Bottom Button (Fixed) -----------------
+if st.button("⬇ Scroll to Bottom", key="scroll_to_bottom_fixed"):
+    st.markdown("""
+    <script>
+    var chatBox = document.getElementById('chat-box');
+    if (chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }
+    </script>
+    """, unsafe_allow_html=True)
 
 # ----------------- Input -----------------
 query = st.chat_input("Enter your natural language query:")
@@ -138,7 +139,6 @@ if query:
     })
     render_chat()
 
-    # Show typing indicator
     st.session_state.is_typing = True
     render_chat()
 
@@ -150,7 +150,6 @@ if query:
             timeout=30
         )
         st.session_state.is_typing = False
-
         timestamp_ai = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         if response.status_code == 200:
