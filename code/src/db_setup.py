@@ -47,10 +47,20 @@ def setup_db(db_path,
         logging.info("Data inserted successfully.")
     else:
         logging.warning(f"Data file not found: {data_file}")
-
-    conn.close()
     elapsed = time.time() - start_time
     logging.info(f"Database setup complete in {elapsed:.2f} seconds.")
+    audit_conn = sqlite3.connect("audit.db")
+    audit_cursor =  audit_conn.cursor()
+    audit_cursor.execute("""
+    CREATE TABLE IF NOT EXISTS audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_query TEXT,
+        prompt_sent TEXT,
+        sql_generated TEXT,
+        timestamp TEXT
+    )
+    """)
+    audit_conn.close()
 
 if __name__ == "__main__":
     setup_db(db_path, schema_file, data_file)

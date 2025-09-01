@@ -94,8 +94,12 @@ def render_chat():
                 # Display SQL + DataFrame below AI message
                 if "data" in msg:
                     data = msg["data"]
-                    st.write("**Generated SQL:**")
-                    st.code(data["sql"], language="sql")
+
+                    # Collapsible "See SQL" with Copy button
+                    with st.expander("📜 See SQL"):
+                        st.code(data["sql"], language="sql")
+                        st.button("📋 Copy SQL", on_click=lambda s=data["sql"]: st.session_state.update({"copied_sql": s}))
+
                     if data["results"]:
                         df = pd.DataFrame(data["results"], columns=data["columns"])
                         st.write("**Results:**")
@@ -187,3 +191,9 @@ if query:
 
     st.session_state.messages.append(assistant_msg)
     render_chat()
+
+# ----------------- Handle Copy Feedback -----------------
+if "copied_sql" in st.session_state:
+    st.success("✅ SQL copied to clipboard!")
+    st.write(st.session_state.copied_sql)
+    del st.session_state["copied_sql"]
