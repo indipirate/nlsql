@@ -5,7 +5,7 @@ from datetime import datetime
 
 # ----------------- Page Setup -----------------
 st.set_page_config(page_title="Banking Query AI", layout="wide")
-st.title("🏦 Banking Query AI")
+st.title("🏦 Banking Query AI - NL to SQL")
 
 # ----------------- Session State -----------------
 if "messages" not in st.session_state:
@@ -19,31 +19,28 @@ st.markdown("""
 <style>
 .chat-box {
     max-height: 500px;
-    min-height: 50px;
     overflow-y: auto;
     padding: 10px;
     border-radius: 8px;
     background-color: #121212; 
-    position: relative;
 }
 .ai-msg, .user-msg {
     padding: 10px;
     border-radius: 10px;
-    margin: 5px;
+    margin: 5px 0;
     max-width: 60%;
     clear: both;
     position: relative;
+    word-wrap: break-word;
 }
 .ai-msg {
     background-color: #2c2c2c;
     color: white;
-    text-align: left;
     float: left;
 }
 .user-msg {
     background-color: #0078D7;
     color: white;
-    text-align: right;
     float: right;
 }
 .ai-msg + .timestamp {
@@ -51,17 +48,19 @@ st.markdown("""
     color: #b3b3b3;
     font-size: 0.7em;
     margin-top: 2px;
+    clear: both;
 }
 .user-msg + .timestamp {
     text-align: right;
     color: #cce6ff;
     font-size: 0.7em;
     margin-top: 2px;
+    clear: both;
 }
 .typing {
     font-style: italic;
     color: #b3b3b3;
-    margin: 5px;
+    margin: 5px 0;
 }
 #scroll-btn {
     position: fixed;
@@ -72,30 +71,33 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ----------------- Placeholder -----------------
+# ----------------- Chat Placeholder -----------------
 chat_placeholder = st.empty()
 
 def render_chat():
     with chat_placeholder.container():
         st.markdown("<div class='chat-box' id='chat-box'>", unsafe_allow_html=True)
-
         for msg in st.session_state.messages:
             timestamp = msg.get("timestamp", "")
             if msg["role"] == "user":
                 st.markdown(
-                    f"<div class='user-msg'>{msg['content']}</div>",
+                    f"<div class='user-msg'>{msg['content']}</div>"
+                    f"<div class='timestamp'>{timestamp}</div>",
                     unsafe_allow_html=True
                 )
             else:
                 st.markdown(
-                    f"<div class='ai-msg'>{msg.get('content', '')}</div>",
+                    f"<div class='ai-msg'>{msg.get('content', '')}</div>"
+                    f"<div class='timestamp'>{timestamp}</div>",
                     unsafe_allow_html=True
                 )
+                # Display SQL + DataFrame below AI message
                 if "data" in msg:
+                    data = msg["data"]
                     st.write("**Generated SQL:**")
-                    st.code(msg["data"]["sql"], language="sql")
-                    if msg["data"]["results"]:
-                        df = pd.DataFrame(msg["data"]["results"], columns=msg["data"]["columns"])
+                    st.code(data["sql"], language="sql")
+                    if data["results"]:
+                        df = pd.DataFrame(data["results"], columns=data["columns"])
                         st.write("**Results:**")
                         st.dataframe(df, use_container_width=True)
                     else:
@@ -103,11 +105,11 @@ def render_chat():
 
         # Typing indicator
         if st.session_state.is_typing:
-            st.markdown("<div class='typing'>AI is typing...</div>", unsafe_allow_html=True)
+            st.markdown("<div class='typing'>AI is typing<span id='dots'>...</span></div>", unsafe_allow_html=True)
 
         st.markdown("</div>", unsafe_allow_html=True)
 
-        # Auto-scroll for new messages
+        # Auto-scroll to latest message
         st.markdown("""
         <script>
         var chatBox = document.getElementById('chat-box');
@@ -118,14 +120,14 @@ def render_chat():
 # ----------------- Initial Render -----------------
 render_chat()
 
-# ----------------- Scroll to Bottom Button (Fixed) -----------------
-if st.button("⬇ Scroll to Bottom", key="scroll_to_bottom_fixed"):
-    st.markdown("""
-    <script>
-    var chatBox = document.getElementById('chat-box');
-    if (chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }
-    </script>
-    """, unsafe_allow_html=True)
+# ----------------- Fixed Scroll-to-Bottom Button -----------------
+st.markdown("""
+<button id="scroll-btn" onclick="
+var chatBox = document.getElementById('chat-box');
+if(chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }">
+⬇ Scroll to Bottom
+</button>
+""", unsafe_allow_html=True)
 
 # ----------------- Input -----------------
 query = st.chat_input("Enter your natural language query:")
