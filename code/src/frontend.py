@@ -98,7 +98,6 @@ def render_chat():
                     # Collapsible "See SQL" with Copy button
                     with st.expander("📜 See SQL"):
                         st.code(data["sql"], language="sql")
-                        st.button("📋 Copy SQL", on_click=lambda s=data["sql"]: st.session_state.update({"copied_sql": s}))
 
                     if data["results"]:
                         df = pd.DataFrame(data["results"], columns=data["columns"])
